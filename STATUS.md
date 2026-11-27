@@ -47,6 +47,8 @@ One line per milestone (older entries in `LEARNINGS.md`).
 - **Open PRs:** #42 CV quality, #43 CV preview, #45 Firestore out of initial JS, #44 firebase 13 + Node 24: unmerged until the v1.0.1 tag. Dependabot waits too.
 - **C41 (`gcloud auth revoke`) and `rm ~/iam-*.txt` on the laptop:** Beeb, after the PR text is read; SECURITY C41 stays unticked until then.
 
+**v1.0.1 G2 is built locally** on `feat/v1-0-1-arming-g2` (stacked on the plan branch `feat/v1-0-1-arming-plan-g1`): the deploy env file and build copy (G2.1), the smoke check (G2.2), RUNBOOK Part L, the ADR-059 addendum and the SECURITY, ARCHITECTURE and CHANGELOG updates (G2.3), and the current-month identity checks (G2.4). **Not pushed, not merged.** `BILLING_GUARD.budgetId` is unset until A7b captures a real message (or Beeb drops the requirement). The ADR-060 addendum and K14-K18 cross-references wait for #41 (rebase after it merges). **Next: `reviewer-deep` on G2, then the checkpoint.**
+
 ## Next
 1. **Use it daily.** Morning: digest → Today → Pipeline → apply → 👍/👎. Daily LinkedIn sweep in Lookup. Read every CV before you send it.
 2. **M8 releases:** v1.0.0 deployed (C41 pending); this docs PR merges, then v1.0.1.
