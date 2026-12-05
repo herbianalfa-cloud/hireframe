@@ -72,7 +72,7 @@ Full list in `LEARNINGS.md` ("Parked ideas (full list)") and `docs/ROADMAP.md`.
 - **Dependabot alert #4 (moderate): leave it open.** `sprintf-js` via `mammoth`, no patch; owner-only upload.
 - **Cap:** lease 52p kept. Re-check c₃ if S3 averages above 1.0p.
 - **Retention backlog (trigger fired 4 Dec):** `retention.done` `full` was true on 3 and 4 Dec. A `purgeOldData` throughput review is queued after the v1.0.1 tag, once the full payload (incl. `timedOut`) is read.
-- **Lever robots fault (4 Dec 17:30, Partial):** a failed robots fetch is logged as a block. Fix after v1.0.1 (needs a plan): one retry with backoff, `http.robots_unreachable`, an "unreachable" error text; keep disallow after the retry fails.
+- **Lever robots fault (4 Dec 17:30, Partial):** likely a robots fetch timeout (Lever timed out at the same slot on 3 Dec); unconfirmed, because `robots_blocked` carries no status or code. A failed robots fetch is logged as a block. Fix after v1.0.1 (needs a plan): one retry with backoff, `status`/`code` on `http.robots_blocked`, `http.robots_unreachable`, an "unreachable" error text; keep disallow after the retry fails.
 - **Baseline for #45 + #44:** CLS 0.96 (5 shifts), LCP 4.99 s on 4 Dec (step 89, DevTools). Compare after the release.
 - **M7 cost risk:** the daily caps (Lookup 25p, alerts 10p, applications 60p) could together pass the 800p manual share in a worst month; the monthly cap still holds. Each Retry or Regenerate buys 2 more `cvWrite` calls (3 with a revision once PR #42 ships).
 
