@@ -49,7 +49,7 @@ Each item names the evidence. RUNBOOK step numbers are fixed (Part K, K14–K28)
 - [x] No user-managed service-account keys for any account (C48, K14; 24 Nov: six accounts, none)
 - [x] Invoker audit: `allUsers` only on the 8 callables plus `ingestemailjobs` and `getdigest`, `hireframe-fns` only on the 3 scheduled, the guard only on `billingguard` (C49, K16; 24 Nov: 14 services, as listed; re-confirmed at K27, 4 Dec)
 - [x] IAM snapshot taken before and after, diff exactly the Editor removal and the two build roles (K21, K26; 4 Dec 2026: `-roles/editor`, `+roles/logging.logWriter` and `+roles/storage.objectViewer` (condition `gcf-sources`), all on the compute account, nothing else). The `roles/artifactregistry.writer` grant on the `gcf-artifacts` repository is repository-level, so it is not in the project diff; it was granted at K23 on 2 Dec 2026, before the v1.0.0 deploy
-- [x] Editor removed from the compute account and the proving deploy green (C39, K23–K25, C50; 2 Dec 2026: Editor removed at K24, `v1.0.0` deployed 13:30Z in 6 minutes, builds SUCCESS as the compute account)
+- [x] Editor removed from the compute account and the proving deploy green (C39, K23–K25, C50; 2 Dec 2026: Editor removed at K24, `v1.0.0` deployed 13:30Z in 6 minutes, 3 builds SUCCESS as the compute account; the "14 updated, none Skipped" count was not seen, K27's C14 table covers all 14 functions)
 - [x] Deployer roles equal the 9 Oct baseline (C43, K14, K21, K26; 4 Dec 2026: the same 7 roles)
 - [x] Kill switch tested in a throwaway project (C30; the 17 Oct spike, `docs/plans/m8c-spike-results.md`)
 - [x] Dry run on prod: below-threshold publish logs `below` with `dry_run`, and `BILLING_GUARD_MODE` is absent (C35, K27; 4 Dec 2026, billing still enabled)
@@ -63,7 +63,7 @@ Each item names the evidence. RUNBOOK step numbers are fixed (Part K, K14–K28)
 - [x] Dependency audit allowlist with expiring entries (`npm run audit`, M8 8A, ADR-013 addendum)
 - [x] Every function states `maxInstances: 1` and its timeout, enforced by a table test and a source scan (`functions/src/index.test.ts`, M8 8C2 Session A)
 - [x] No self-triggering code: checked against the CLAUDE.md rule and stated in the 8C2 PR body (no new function, no trigger changed, the lock refactor adds no loop, external call or write)
-- [ ] `gcloud auth revoke` on the laptop after the deploy (C41, K28), pending K25–K28
+- [ ] `gcloud auth revoke` on the laptop after the deploy (C41, K28), pending: owner confirms after reading the PR text
 
 ### v1.0.0 release gates
 v1.0.0 is tagged only after all five (RUNBOOK K19 records them with dates):

@@ -7,7 +7,7 @@ The repo copy is the master. Spec: `docs/PROJECT.md`. Plans: `docs/plans/`. Olde
 ## Decisions
 - **Security lockfile fix + tar allowlist** (7 Dec, Beeb): exception to Decision 11A; lockfile + allowlist only; tar entry reviewed by 2026-12-31 or at #44. **Audit gate: path-based root fallback** (ADR-013 addendum). `firebase-tools` is not bumped before the v1.0.1 tag. Ships in the v1.0.1 deploy.
 - **Billing guard arming (v1.0.1): option A** (17 Oct). The prod guard gets `billing.projectManager` + `roles/browser`, the tested path. Recorded in the ADR-059 addendum (PR #41).
-- **Release plan after v0.9.1** (24 Nov, Beeb): `main` is frozen from K20 to K28 (only #41 merges). Tags: v1.0.0 hardening (#41), v1.0.1 arming, v1.1.0 #42, v1.2.0 #43, v1.2.1 #45 + #44. Grouping: #43 alone; #45 + #44 together (one Hosting-only release). **#42 merges only after the v1.0.1 tag (arming).** Dependabot waits until after K28; #59 gets its own plan.
+- **Release plan after v0.9.1** (24 Nov, Beeb): `main` is frozen from K20 to K28 (only #41 merges). Tags: v1.0.0 hardening (#41), v1.0.1 arming, v1.1.0 #42, v1.2.0 #43, v1.2.1 #45 + #44. Grouping: #43 alone; #45 + #44 together (one Hosting-only release). **#42 merges only after the v1.0.1 tag (arming).** Dependabot waits until the v1.0.1 tag (confirmed 5 Dec); #59 gets its own plan.
 - **PR queue** (24 Nov): #42, #43, #45 (with the lazy-screens fix) and #44 (rebased on `main`) have CI green and are unmerged. Merge order: #41 at K20; then, only after the v1.0.1 tag, #42, #43, #45, #44 in that order (tags above).
 - **v0.9.1 closeout** (19–24 Nov, Beeb): 8b closed on the 3 Nov Ready CV (`generateCvs` unchanged since 3 Nov 13:07Z); C7 accepted with one third-party reCAPTCHA console error; K13 deviations accepted (no separate £5 budget, scope "All projects (1)", done outside the window); K9's two Google service-agent lines accepted.
 - **App Engine default account's Editor:** stays in the ROADMAP parking lot (never spiked). v1.0.1 precondition: "removed, or accepted with a reason". The deployer's `serviceAccountUser` on it is the real path to re-enabling Compute (C53 N/A, 24 Nov; GitHub OIDC plus approval needed).
@@ -21,15 +21,15 @@ The repo copy is the master. Spec: `docs/PROJECT.md`. Plans: `docs/plans/`. Olde
 ## Done
 One line per milestone (older entries in `LEARNINGS.md`).
 - **v0.9.1 released** (tag 3 Nov; `billingGuard` created by the Deploy re-run on 5 Nov, approved 12:35, done 12:42 London; evidence `docs/plans/v0-9-1-evidence.md`): K6 grants and the K6b custom role added, then removed (K9, 5 Nov; diff = only Google's `pubsub.serviceAgent` and `eventarc.serviceAgent` lines; deployer back to 7 roles; no C38b; no push grant live). K8, K10, K11 and the K12 dry run passed (`below`, `would_disable`; billing stayed on). K13 on 11 Nov. **C47 passed** 19 Nov (a budget message about every 22 min since 11 Nov, none invalid). Post-K13: 12/12 scans and 6 digests. **Scan-now proof passed** 19 Nov (scan, `digestNow`, three scheduler jobs). 8b closed. Step 8 (24 Nov): Today loads; one third-party reCAPTCHA console error accepted as C7.
-- **v1.0.0 released** (2 Dec; K21–K28 done 4 Dec, K28's 24 h window lapsed: accepted deviation). Compute account is build-only (Editor removed); IAM diff exactly as planned. C41 pending.
-- **Phase 3 K14–K18 done** (24 Nov, per Beeb, in another session): no IAM change; K17's disables were all refused by cloudapis dependencies and carry to the v1.0.1 review; C53 N/A. Its evidence goes in the K20 commit.
+- **v1.0.0 released** (K21–K25 on 2 Dec, K26–K28 on 4 Dec; K28's 24 h window lapsed: accepted deviation; C41 pending). Compute account is build-only (Editor removed); IAM diff exactly as planned. C41 pending.
+- **Phase 3 K14–K18 done** (24 Nov, per Beeb, in another session): no IAM change; K17's disables were all refused by cloudapis dependencies and carry to the v1.0.1 review; C53 N/A.
 - **Kit and deps** (late Oct): kit 3.0.2 (#53) with `npm audit fix` (zod via clasp allowlisted to 2027-01-31); Dependabot #46 and #49 merged.
 - **PR #45 built** (20–24 Oct, draft, ADR-066): initial JS 295.6 → 164.7 kB gzip; Firestore chunk lazy at 131.0 kB. Opus Medium review fixed; L7 bug (Try again cannot recover a failed chunk) fixed with a click-only full reload.
 
 ## Lessons (20 Oct onwards; older ones in `LEARNINGS.md`)
-- [process] The restore drill is safe on a weekday, because it never touches `(default)`. RUNBOOK step 103 says "weekend": fix the wording in the K20 commit.
+- [process] The restore drill is safe on a weekday, because it never touches `(default)`. RUNBOOK step 103 now says a weekday is fine.
 - [tech] **A Part K deploy can fail midway** (3 Nov): Hosting, rules and the other functions were already released when the `billingGuard` create failed, and the tag exists. Plan for a partial release; K9 and K11 still apply.
-- [process] **macOS grep has no `\s`:** use `[[:space:]]` in the RUNBOOK K6 read (fix in the K20 commit).
+- [process] **macOS grep has no `\s`:** the RUNBOOK K6 read uses `[[:space:]]`.
 - [process] **RUNBOOK Part K runs fine in a laptop `bash` tab**: type `bash`, then paste the Part K setup block.
 - [tech] **A new service account can return NOT_FOUND on `describe` for up to a minute** after `create`. Wait 60 s; never re-run the create.
 - [process] Splitting Part K across days is safe up to K5. Never stop between K6 and K9: the K6 pre-grant stays on until K9.
@@ -46,12 +46,12 @@ One line per milestone (older entries in `LEARNINGS.md`).
 
 ## Next
 1. **Use it daily.** Morning: digest → Today → Pipeline → apply → 👍/👎. Daily LinkedIn sweep in Lookup. Read every CV before you send it.
-2. **M8 releases:** v1.0.0 done (K19–K28); this docs PR merges, then v1.0.1.
+2. **M8 releases:** v1.0.0 deployed (C41 pending); this docs PR merges, then v1.0.1.
 3. **v1.0.1: arm the guard (option A).** Approved separately. Needs one clean weekday on v1.0.0; prod guard granted `roles/browser` + `billing.projectManager`; `BILLING_GUARD_MODE=armed`; topic policy shows only the budget publisher; App Engine Editor removed or accepted with a reason; a project-level publisher read; the K17 disables reviewed; the planner has looked at native spend caps vs `billingGuard`.
 4. **Queued PRs, after the v1.0.1 tag** (details in `LEARNINGS.md`, "Next §4–4d"): #42 (v1.1.0) → #43 (v1.2.0, Lighthouse a11y ≥ 95 + real-phone check) → #45 + #44 together (v1.2.1, Hosting-only; Lighthouse and cold `hf:usable` before, steps 89 and 97 after). Each rebases on the one before and gets one Opus Medium re-review.
 5. **After Wave 1:** audit token spend across the funnel (Opus plans it). Plan a video walkthrough (Opus). Then Waves 2–3 with the scope filter, in batched releases.
 6. **Housekeeping:** fill the TBDs in `docs/PROJECT.md` (kill criteria, learning goal, time-boxes, pre-mortem, C10 identity, preview deploys, Playwright live smoke test).
-7. **Trim STATUS to one page after K28** (the Release recipes move out once #41's RUNBOOK edits have landed).
+7. **Trim STATUS to one page** in a later PR, after the v1.0.1 tag (the Release recipes and old Lessons move to `LEARNINGS.md`; decided 5 Dec).
 
 ## Parked ideas
 Full list in `LEARNINGS.md` ("Parked ideas (full list)") and `docs/ROADMAP.md`.

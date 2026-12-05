@@ -45,7 +45,7 @@ Role lists only; members as `$VAR`.
 - K22: both source buckets match the `gcf-v2-` prefix.
 - K23 (Path F): `roles/logging.logWriter` (project), `roles/storage.objectViewer` (project, condition `gcf-sources`, `startsWith("projects/_/buckets/gcf-v2-")`) and `roles/artifactregistry.writer` on the **`gcf-artifacts` repository** (repository-level, so it is absent from the project-level diff) were granted to `$COMPUTE` before the deploy. The project policy became version 3.
 - K24: `roles/editor` removed from `$COMPUTE` only; the App Engine default account and the `cloudservices` account keep it (v1.0.1 Decision 3).
-- K25: `v1.0.0` deployed 2 Dec 13:30Z in 6 minutes; builds SUCCESS as `$COMPUTE`.
+- K25: `v1.0.0` deployed 2 Dec 13:30Z in 6 minutes; 3 builds SUCCESS as `$COMPUTE`. The RUNBOOK K25 count ("14 functions updated, none Skipped") was **not** seen at the deploy; K27's C14 table (all 14 functions present, settings unchanged) is the evidence that all 14 exist and run as the right accounts.
 
 ## K26: IAM diff (4 Dec)
 `diff -u` of the snapshots (34 → 35 lines): exactly `-roles/editor` and `+roles/logging.logWriter`, `+roles/storage.objectViewer` for `$COMPUTE`. The deployer still holds the 7 baseline roles.
