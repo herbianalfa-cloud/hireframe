@@ -6,8 +6,9 @@ All notable changes. Format: Keep a Changelog, SemVer.
 ### Security
 - **Lockfile fix** (`npm audit fix`, no `--force`): transitive bumps only, among them `websocket-driver` 0.8.3, `ws` 8.23.1, `cross-spawn` 7.1.2, `hono` 4.13.23, `tar` 7.5.24. The audit gate gets a path-based root fallback (ADR-013 addendum) and 19 per-advisory `tar` entries via `firebase-tools`, reviewed by 2026-12-31 or at #44.
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-02
 ### Added
+- **Docs (v1.0.0 closeout):** K21–K28 evidence in `docs/plans/m8c2-evidence.md`, the SECURITY checklist ticked, and the RUNBOOK K28 wording fix (the snapshots are deleted on the laptop).
 - Tests: a table of the 14 exports (trigger, timeout, memory, account, instances), a source scan that fails on a trigger call (`on*()` or `before*()`, aliased or through a namespace import) without a literal `maxInstances` or a timeout, or with a spread after either key (with a self-check of the scanner and of the count rule), and ±1 ms tables for `lockLiveUntil` and `isLockLive` for each lock holder (`scan`, `rescore`, `email`, `lookup`, `wipe`).
 - **Docs:** ADR-060, the ADR-017 and ADR-059 addenda (spike results, `roles/browser` for arming in v1.0.1), the SECURITY "Security checklist before v1.0.0" and the five release gates, ARCHITECTURE (Environments), ROADMAP (M8 row and parking lot), `.gitignore` (`iam-*.json`, `iam-*.txt`). Items for K14–K19 are ticked at K20; items that need the v1.0.0 deploy are marked "pending K25–K28".
 - **Docs (K20 evidence):** Phase 3 results (`docs/plans/m8c2-evidence.md`: K14–K16 clean, K17 all five disables refused by dependencies, C53 not applicable), the five release gates ticked with dates, ADR-059 records the live push grant (none), C38b (not needed) and the App Engine Editor path, and RUNBOOK Part K gains K6b, the 2-minute waits, `[[:space:]]` greps, the K17 and K18 outcomes and `export CLOUDSDK_ACTIVE_CONFIG_NAME=hireframe` in the setup block.

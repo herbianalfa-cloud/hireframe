@@ -35,3 +35,31 @@ No API was disabled and nothing changed, so no post-disable checks were due. The
 The Compute Engine API is not enabled (`gcloud compute project-info describe` answers "API [compute.googleapis.com] not enabled"), so C53 is not applicable. Residual risk accepted until v1.0.1 arms the kill switch (`dry_run` today). Other limits: the virtual card's monthly limit and the passkey. The wording and the principals that could enable the API are in the SECURITY checklist.
 
 IAM diff, `~/iam-before-p3.txt` against `~/iam-after-p3.txt`: empty (`no IAM change`).
+
+# 8C2 evidence: Phase 4 (K21–K28), v1.0.0, 2–4 Dec 2026
+
+Role lists only; members as `$VAR`.
+
+## K21–K24: reads and the build-role change (2 Dec, weekday window)
+- K1 and K21 reads clean: three scheduler jobs ENABLED, `scheduledScan` invoker only `hireframe-fns`; the deployer held exactly the 7 baseline roles; `$COMPUTE` held only `roles/editor`; no trigger or function used `$COMPUTE`; the only `billing-guard` publisher was the budget alert publisher. Snapshot: 34 lines.
+- K22: both source buckets match the `gcf-v2-` prefix.
+- K23 (Path F): `roles/logging.logWriter` (project), `roles/storage.objectViewer` (project, condition `gcf-sources`, `startsWith("projects/_/buckets/gcf-v2-")`) and `roles/artifactregistry.writer` on the **`gcf-artifacts` repository** (repository-level, so it is absent from the project-level diff) were granted to `$COMPUTE` before the deploy. The project policy became version 3.
+- K24: `roles/editor` removed from `$COMPUTE` only; the App Engine default account and the `cloudservices` account keep it (v1.0.1 Decision 3).
+- K25: `v1.0.0` deployed 2 Dec 13:30Z in 6 minutes; builds SUCCESS as `$COMPUTE`.
+
+## K26: IAM diff (4 Dec)
+`diff -u` of the snapshots (34 → 35 lines): exactly `-roles/editor` and `+roles/logging.logWriter`, `+roles/storage.objectViewer` for `$COMPUTE`. The deployer still holds the 7 baseline roles.
+
+## K27: live checks (4 Dec)
+K1 clean; C51 exactly `logWriter` and `objectViewer` with the `gcf-sources` condition; C39a/b no `$COMPUTE`; C49 as K16 (`allUsers` on 10 services, `hireframe-fns` on the 3 scheduled, the guard on `billingguard`); the C14 table matches `EXPECTED` for all 14 functions (`maxInstanceCount` 1); the topic's only publisher is the budget alert publisher (for the v1.0.1 arming check). C35: no `BILLING_GUARD_MODE`, a below-threshold publish logged `billing_guard.below` with `mode: dry_run` within seconds, billing still `True`.
+
+## K28: checks (4 Dec; deviation)
+- **Accepted deviation:** the "within 24 h" window lapsed. The checks ran 4 Dec, two days after the deploy, with log windows widened to 3 days.
+- Scheduled scans 2 Dec 17:30 to 4 Dec 07:30 Succeeded. **4 Dec 17:30 was Partial**: Lever refused with "robots.txt does not allow it" while `api.lever.co/robots.txt` and `api.eu.lever.co/robots.txt` both answer allow-all today. Read of the code: a robots fetch that fails (5xx, timeout, network) becomes disallow-all for the whole run (RFC 9309 §2.3.1, correct) and is logged as a block. Cause not yet confirmed by logs.
+- Digests and Apps Script `run` OK. `generateCvs` last attempt OK (empty status). `retention.done` `full`: 2 Dec false, 3 Dec true, 4 Dec true; `full: true` means the page hit `maxJobsPerRun` (500), so a backlog may exist. Code in `functions/src/retention/` unchanged since 16 Oct.
+- Step 89 (DevTools live metrics): LCP 4.99 s (`span.text-sm.text-muted-foreground`), **CLS 0.96 (5 shifts)**. Recorded as the baseline for #45 + #44.
+
+## Open items carried
+- Lever robots fault: one retry with backoff on a robots fetch failure, a separate `http.robots_unreachable` event, and an error text saying "robots.txt unreachable (status/code)"; keep disallow after the retry fails. Needs a plan, after the v1.0.1 tag.
+- `purgeOldData` throughput review (page size and schedule), after the v1.0.1 tag, once the `retention.done` payload (incl. `timedOut`) is read.
+- v1.0.1 D12 now counts a Partial run as clean only for the same pre-window-A source fault, recorded with its cause, with no other source degraded.
