@@ -63,7 +63,7 @@ Each item names the evidence. RUNBOOK step numbers are fixed (Part K, K14–K28)
 - [x] Dependency audit allowlist with expiring entries (`npm run audit`, M8 8A, ADR-013 addendum)
 - [x] Every function states `maxInstances: 1` and its timeout, enforced by a table test and a source scan (`functions/src/index.test.ts`, M8 8C2 Session A)
 - [x] No self-triggering code: checked against the CLAUDE.md rule and stated in the 8C2 PR body (no new function, no trigger changed, the lock refactor adds no loop, external call or write)
-- [ ] `gcloud auth revoke` on the laptop after the deploy (C41, K28), pending: owner confirms after reading the PR text
+- [x] `gcloud auth revoke` on the laptop after the deploy (C41, K28; owner, 7 Dec 2026, together with `rm ~/iam-*.txt` on the laptop)
 
 ### v1.0.0 release gates
 v1.0.0 is tagged only after all five (RUNBOOK K19 records them with dates):

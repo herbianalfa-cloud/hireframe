@@ -71,7 +71,7 @@ Full list in `LEARNINGS.md` ("Parked ideas (full list)") and `docs/ROADMAP.md`.
 - **Audit allowlist:** zod via `@google/clasp` until 2027-01-31. Review it by then.
 - **Dependabot alert #4 (moderate): leave it open.** `sprintf-js` via `mammoth`, no patch; owner-only upload.
 - **Cap:** lease 52p kept. Re-check c₃ if S3 averages above 1.0p.
-- **Retention backlog (trigger fired 4 Dec):** `retention.done` `full` was true on 3 and 4 Dec. A `purgeOldData` throughput review is queued after the v1.0.1 tag, once the full payload (incl. `timedOut`) is read.
+- **Retention backlog (read 5 Dec):** `retention.done` was read 0 / purged 0 / `full` false on 1–2 Dec, then read 500 / purged 500 / `skippedKept` 0 / `timedOut` false / `full` true on 3 and 4 Dec. An early-Oct cohort crossed the 60-day cutoff on 3 Dec and is draining at 500 per run; not the deploy. The `purgeOldData` throughput review stays queued after the v1.0.1 tag; trigger: `read` still 500 after a week.
 - **Lever robots fault (4 Dec 17:30, Partial):** likely a robots fetch timeout (Lever timed out at the same slot on 3 Dec); unconfirmed, because `robots_blocked` carries no status or code. A failed robots fetch is logged as a block. Fix after v1.0.1 (needs a plan): one retry with backoff, `status`/`code` on `http.robots_blocked`, `http.robots_unreachable`, an "unreachable" error text; keep disallow after the retry fails.
 - **Baseline for #45 + #44:** CLS 0.96 (5 shifts), LCP 4.99 s on 4 Dec (step 89, DevTools). Compare after the release.
 - **M7 cost risk:** the daily caps (Lookup 25p, alerts 10p, applications 60p) could together pass the 800p manual share in a worst month; the monthly cap still holds. Each Retry or Regenerate buys 2 more `cvWrite` calls (3 with a revision once PR #42 ships).
@@ -81,7 +81,7 @@ Full list in `LEARNINGS.md` ("Parked ideas (full list)") and `docs/ROADMAP.md`.
 - Plans are saved to `docs/plans/` before building. Claude Code updates STATUS.md in every PR. Instructions to Beeb follow Playbook Part 5 (one step at a time).
 - Show Beeb any `gh api`, force-push, tag, deploy or gcloud command, and wait for approval. Beeb runs every deploy, tag, IAM and console change.
 - Only tag after the PR is merged (`git checkout main && git pull` first).
-- **Cloud identity:** account herbianalfa@… (Owner of hireframe-f6b03), gcloud configuration `hireframe`, Firebase CLI pinned with `login:use` in this repo. Start every cloud step with `export CLOUDSDK_ACTIVE_CONFIG_NAME=hireframe` (it affects that shell only) and keep `--project=hireframe-f6b03` on every command.
+- **Cloud identity:** the owner's Google account (Owner of hireframe-f6b03), gcloud configuration `hireframe`, Firebase CLI pinned with `login:use` in this repo. Start every cloud step with `export CLOUDSDK_ACTIVE_CONFIG_NAME=hireframe` (it affects that shell only) and keep `--project=hireframe-f6b03` on every command.
 - **Release windows are in London time** (weekday 10:00–16:00 London, as in the plan), wherever Beeb is working. Beeb converts to local time; Claude states every deadline in London time and reads the app's times as London unless the screen says otherwise.
 - UI changes: check locally with `npm run dev` before merging, then on the live site after the deploy.
 - No automated browsing or scraping of LinkedIn (CLAUDE.md hard rule, ADR-004).
