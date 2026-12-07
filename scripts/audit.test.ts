@@ -273,6 +273,34 @@ describe('path-based root fallback', () => {
     expect(result.advisories.every((a) => a.roots.join() === 'firebase-tools')).toBe(true);
   });
 
+  it('sees a path through a repeated node, which npm ls lists without its children', () => {
+    // npm ls expands `firebase` the first time only; the web workspace's copy is just a version.
+    const tree: LsNode = {
+      dependencies: {
+        'firebase-tools': node({ firebase: { version: '12', dependencies: { tar: node() } } }),
+        '@hireframe/web': node({ firebase: { version: '12' } }),
+      },
+    };
+    expect(pathRootsOf(tree, 'tar')).toEqual(['@hireframe/web', 'firebase-tools']);
+    const result = evaluateAudit(tarReport, [tarEntry], TODAY, tree);
+    expect(result.ok).toBe(false);
+    expect(result.problems).toEqual([expect.objectContaining({ kind: 'wrong_root' })]);
+  });
+
+  it('does not cover a path through a workspace, and survives a cycle', () => {
+    const cyclic: LsNode = {
+      dependencies: {
+        a: {
+          version: '1',
+          dependencies: { b: { version: '1', dependencies: { a: { version: '1' } } } },
+        },
+        '@hireframe/web': node({ tar: node() }),
+      },
+    };
+    expect(pathRootsOf(cyclic, 'tar')).toEqual(['@hireframe/web']);
+    expect(evaluateAudit(tarReport, [tarEntry], TODAY, cyclic).ok).toBe(false);
+  });
+
   it('fails closed when the tree cannot be read', () => {
     const exec = () => JSON.stringify(tarReport);
     expect(runAudit(exec, [tarEntry], TODAY, () => 'not json').ok).toBe(false);

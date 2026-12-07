@@ -12,6 +12,10 @@ import { pathToFileURL } from 'node:url';
 
 import { z } from 'zod';
 
+import { pathRootsOf, type LsNode } from './audit-tree.ts';
+
+export { pathRootsOf, type LsNode };
+
 export interface AllowlistEntry {
   /** The advisory, e.g. `GHSA-vfj7-8cjw-p6xm`. */
   id: string;
@@ -126,32 +130,6 @@ function rootsOf(name: string, vulnerabilities: Record<string, NpmVulnerability>
     for (const parent of entry.effects) walk(parent);
   };
   walk(name);
-  return [...roots].sort();
-}
-
-/** The pieces of `npm ls --all --json` the fallback reads: a tree of installed dependencies. */
-export interface LsNode {
-  dependencies?: Record<string, LsNode>;
-}
-
-/**
- * Fallback for an advisory whose roots npm's `effects` chain does not give (npm lists no direct
- * dependency as affected when the dependent's own range is not flagged): every installed path to
- * `name` in the `npm ls --all` tree, as the direct dependency that path starts at. An entry
- * covers the advisory only if each of these is one of its roots, so one path through any other
- * direct dependency leaves it uncovered. Nothing found is no roots, which no entry covers.
- */
-export function pathRootsOf(tree: LsNode | undefined, name: string): string[] {
-  const roots = new Set<string>();
-  const reaches = (node: LsNode, depth: number): boolean => {
-    if (depth > 64) return false;
-    return Object.entries(node.dependencies ?? {}).some(
-      ([child, below]) => child === name || reaches(below, depth + 1),
-    );
-  };
-  for (const [direct, node] of Object.entries(tree?.dependencies ?? {})) {
-    if (direct === name || reaches(node, 0)) roots.add(direct);
-  }
   return [...roots].sort();
 }
 
