@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
   evaluateAudit,
+  pathRootsOf,
+  type LsNode,
   loadAllowlist,
   parseAllowlist,
   runAudit,
@@ -205,5 +207,83 @@ describe('runAudit', () => {
       TODAY,
     );
     expect(result.problems).toEqual([{ kind: 'audit_parse_error' }]);
+  });
+});
+
+const TAR = 'GHSA-aaaa-bbbb-tar1';
+const tarEntry: AllowlistEntry = {
+  id: TAR,
+  roots: ['firebase-tools'],
+  reason: 'dev tooling',
+  reviewBy: '2026-12-31',
+};
+/** npm lists no `effects` for tar: its dependents are not flagged, so the chain gives no root. */
+const tarReport = report([{ name: 'tar', id: TAR, effects: [] }]);
+const node = (dependencies?: Record<string, LsNode>): LsNode =>
+  dependencies ? { dependencies } : {};
+
+describe('path-based root fallback', () => {
+  it('covers an advisory when every installed path goes through the listed root', () => {
+    const tree: LsNode = {
+      dependencies: {
+        'firebase-tools': node({
+          superstatic: node({ re2: node({ 'node-gyp': node({ tar: node() }) }) }),
+          tar: node(),
+        }),
+        react: node({ 'react-dom': node() }),
+      },
+    };
+    expect(pathRootsOf(tree, 'tar')).toEqual(['firebase-tools']);
+    expect(evaluateAudit(tarReport, [tarEntry], TODAY, tree).ok).toBe(true);
+  });
+
+  it('does not cover it when one path starts at another direct dependency', () => {
+    const tree: LsNode = {
+      dependencies: {
+        'firebase-tools': node({ tar: node() }),
+        mammoth: node({ lop: node({ tar: node() }) }),
+      },
+    };
+    expect(pathRootsOf(tree, 'tar')).toEqual(['firebase-tools', 'mammoth']);
+    const result = evaluateAudit(tarReport, [tarEntry], TODAY, tree);
+    expect(result.ok).toBe(false);
+    expect(result.problems).toEqual([
+      expect.objectContaining({ kind: 'wrong_root', allowed: ['firebase-tools'] }),
+    ]);
+  });
+
+  it('does not cover it with no entry, and not with no tree or no path found', () => {
+    const tree: LsNode = { dependencies: { 'firebase-tools': node({ tar: node() }) } };
+    expect(evaluateAudit(tarReport, [], TODAY, tree).problems).toEqual([
+      expect.objectContaining({ kind: 'not_allowlisted' }),
+    ]);
+    expect(evaluateAudit(tarReport, [tarEntry], TODAY).problems).toEqual([
+      expect.objectContaining({ kind: 'wrong_root' }),
+    ]);
+    expect(evaluateAudit(tarReport, [tarEntry], TODAY, node({ other: node() })).ok).toBe(false);
+  });
+
+  it('leaves an advisory with an effects chain alone, whatever the tree says', () => {
+    // The existing braces entry: roots come from npm's chain; a tree with another path is ignored.
+    const tree: LsNode = {
+      dependencies: { mammoth: node({ chokidar: node({ braces: node() }) }) },
+    };
+    const result = evaluateAudit(report(braces('firebase-tools')), allowlist, TODAY, tree);
+    expect(result.ok).toBe(true);
+    expect(result.advisories.every((a) => a.roots.join() === 'firebase-tools')).toBe(true);
+  });
+
+  it('fails closed when the tree cannot be read', () => {
+    const exec = () => JSON.stringify(tarReport);
+    expect(runAudit(exec, [tarEntry], TODAY, () => 'not json').ok).toBe(false);
+    expect(
+      runAudit(exec, [tarEntry], TODAY, () => {
+        throw new Error('boom');
+      }).ok,
+    ).toBe(false);
+    const tree = JSON.stringify({
+      dependencies: { 'firebase-tools': { dependencies: { tar: {} } } },
+    });
+    expect(runAudit(exec, [tarEntry], TODAY, () => tree).ok).toBe(true);
   });
 });

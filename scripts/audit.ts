@@ -129,8 +129,34 @@ function rootsOf(name: string, vulnerabilities: Record<string, NpmVulnerability>
   return [...roots].sort();
 }
 
+/** The pieces of `npm ls --all --json` the fallback reads: a tree of installed dependencies. */
+export interface LsNode {
+  dependencies?: Record<string, LsNode>;
+}
+
+/**
+ * Fallback for an advisory whose roots npm's `effects` chain does not give (npm lists no direct
+ * dependency as affected when the dependent's own range is not flagged): every installed path to
+ * `name` in the `npm ls --all` tree, as the direct dependency that path starts at. An entry
+ * covers the advisory only if each of these is one of its roots, so one path through any other
+ * direct dependency leaves it uncovered. Nothing found is no roots, which no entry covers.
+ */
+export function pathRootsOf(tree: LsNode | undefined, name: string): string[] {
+  const roots = new Set<string>();
+  const reaches = (node: LsNode, depth: number): boolean => {
+    if (depth > 64) return false;
+    return Object.entries(node.dependencies ?? {}).some(
+      ([child, below]) => child === name || reaches(below, depth + 1),
+    );
+  };
+  for (const [direct, node] of Object.entries(tree?.dependencies ?? {})) {
+    if (direct === name || reaches(node, 0)) roots.add(direct);
+  }
+  return [...roots].sort();
+}
+
 /** The high and critical advisories in `npm audit --json` output (v2 format). */
-export function advisoriesFrom(json: unknown): Advisory[] | null {
+export function advisoriesFrom(json: unknown, tree?: LsNode): Advisory[] | null {
   if (typeof json !== 'object' || json === null || !('vulnerabilities' in json)) return null;
   const vulnerabilities = json.vulnerabilities as Record<string, NpmVulnerability>;
   if (typeof vulnerabilities !== 'object') return null;
@@ -150,6 +176,7 @@ export function advisoriesFrom(json: unknown): Advisory[] | null {
         package: via.name ?? name,
         roots: rootsOf(name, vulnerabilities),
       };
+      if (advisory.roots.length === 0) advisory.roots = pathRootsOf(tree, name);
       const previous = found.get(advisory.id);
       if (previous) {
         previous.roots = [...new Set([...previous.roots, ...advisory.roots])].sort();
@@ -164,8 +191,9 @@ export function evaluateAudit(
   json: unknown,
   allowlist: readonly AllowlistEntry[],
   today: string,
+  tree?: LsNode,
 ): AuditResult {
-  const advisories = advisoriesFrom(json);
+  const advisories = advisoriesFrom(json, tree);
   if (!advisories) return { ok: false, advisories: [], problems: [{ kind: 'audit_parse_error' }] };
   const problems: AuditProblem[] = [];
   const byId = new Map(allowlist.map((entry) => [entry.id, entry]));
@@ -197,6 +225,7 @@ export function runAudit(
   exec: () => string,
   allowlist: readonly AllowlistEntry[],
   today: string,
+  execLs?: () => string,
 ): AuditResult {
   let json: unknown;
   try {
@@ -206,7 +235,14 @@ export function runAudit(
   } catch {
     return { ok: false, advisories: [], problems: [{ kind: 'audit_parse_error' }] };
   }
-  return evaluateAudit(json, allowlist, today);
+  let tree: LsNode | undefined;
+  try {
+    const parsed: unknown = execLs ? JSON.parse(execLs()) : undefined;
+    if (typeof parsed === 'object' && parsed !== null) tree = parsed;
+  } catch {
+    tree = undefined; // no tree: the fallback finds no roots and no entry covers the advisory
+  }
+  return evaluateAudit(json, allowlist, today, tree);
 }
 
 export function describeProblem(problem: AuditProblem): string {
@@ -232,6 +268,14 @@ function npmAuditJson(): string {
   return result.stdout;
 }
 
+function npmLsJson(): string {
+  const result = spawnSync('npm', ['ls', '--all', '--json'], {
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+  });
+  return result.stdout;
+}
+
 function main(): void {
   const loaded = loadAllowlist('audit-allowlist.json');
   if (!loaded.ok) {
@@ -240,7 +284,7 @@ function main(): void {
   }
   const allowlist = loaded.entries;
   const today = new Date().toISOString().slice(0, 10);
-  const result = runAudit(npmAuditJson, allowlist, today);
+  const result = runAudit(npmAuditJson, allowlist, today, npmLsJson);
   for (const advisory of result.advisories) {
     console.log(
       `${advisory.severity} ${advisory.id} ${advisory.package} via ${advisory.roots.join(', ')}`,
