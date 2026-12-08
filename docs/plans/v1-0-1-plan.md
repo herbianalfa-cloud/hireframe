@@ -164,6 +164,11 @@ Branch `feat/v1-0-1-arming-g2`, **now from `feat/v1-0-1-arming-plan-g1`** (order
 - **Confirmed by Beeb at the G2 checkpoint (27 Nov):** these differences; Decision 10's reading (no throwaway kill test), on the condition that `endpoint.ts` only changes the inputs to `decideGuard` and leaves the client call and its arguments unchanged; the A7b wording "consistent with" (not "confirms") and the accepted gap of about 1 h; and that B5 and B8 publish `costAmount` below `budgetAmount` (Part L rules say so, and that an over-budget publish before B6 would only exercise the 403 path and isn't done on purpose).
 - **The G2 PR body must state the D10 condition with the hunk reference:** `functions/src/billing/endpoint.ts`, hunk `@@ -32,16 +32,22 @@` (commit 9180b37, the `runGuard(...)` call). Read with `git diff -w`, the only changes are the added `now: () => Date.now()`, `expectedBudgetId: BILLING_GUARD.budgetId` and the third argument `event.data.message.attributes`; the `createBillingClient` dependencies and the `deadline` are unchanged. In `handler.ts`, the added `GuardDeps` fields, the `attributes` parameter and the `decideGuard(...)` context are the only changes; `deps.billing()`, `projectId`, `billingEnabled` and `disableBilling` are untouched, and `ignored` is still logged as `billing_guard.ignored` with its reason. `web/` and `packages/` are untouched by G2 (initial JS 298.2 kB gzip is `main`'s existing number).
 
+**Differences from plan (8 Dec, after the rebase onto `main`):**
+- The ADR-060 addendum and the K14-K18 cross-references are now written (RUNBOOK R3, R8, R16, A6).
+- One combined PR holds the plan and G2; there is no separate G1 PR (Beeb, 8 Dec). G1.3 (the evidence skeleton) is not built.
+- RUNBOOK B1's expected commit list now names #72, #73, #75 and the combined PR. Section 8's B1 wording is superseded by it.
+
 G2 review: `reviewer-deep`, and G2.4 is reviewed specifically (decision logic, the real-message test, the Decision 10 scope). Gate set: the gate, `npm run build`, `smoke-functions-bundle`, `check:bundle`, `test:rules`, `audit`. The PR body states the no-self-triggering check.
 
 ### G3: closeout (after C47-armed and the next scheduled scan)

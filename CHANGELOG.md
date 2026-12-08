@@ -15,7 +15,7 @@ All notable changes. Format: Keep a Changelog, SemVer.
 
 ### Changed
 - **`billingGuard` acts only on a current-month `hireframe-kill` message (G2.4):** identity (budget name, GBP) and period (`costIntervalStart` in the current month in America/Los_Angeles) are checked before the below/over decision. A rejected message logs `billing_guard.ignored` with a reason (`wrong_budget`, `wrong_budget_id`, `wrong_currency`, `stale_period`), never `billing_guard.below`. The budget ID requirement is dropped (no real ID is committed; `BILLING_GUARD.budgetId` stays unset and its check stays dormant). The month is compared in America/Los_Angeles because a UTC comparison would not have been fail-safe: for the last 7 to 8 hours of a Pacific month a real over-budget message would have been ignored. The captured `costIntervalStart` hour (RUNBOOK A7b) confirms the zone before the release.
-- **Docs:** ADR-059 addendum, SECURITY (billing row) and ARCHITECTURE (`billingGuard` row) describe the armed mode, the two roles, the env file mechanism and the new checks.
+- **Docs:** ADR-060 addendum (the App Engine default account's Editor and the deployer's `actAs`), K14–K18 cross-references in Part L, ADR-059 addendum, SECURITY (billing row) and ARCHITECTURE (`billingGuard` row) describe the armed mode, the two roles, the env file mechanism and the new checks.
 
 ## [1.0.0] - 2026-12-02
 ### Added
