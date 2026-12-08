@@ -1,6 +1,6 @@
 # Hireframe: status & handoff
 
-_Updated: 2026-12-05 · Playbook 3.0 · Kit 3.0.2_
+_Updated: 2026-12-08 · Playbook 3.0 · Kit 3.0.2_
 
 The repo copy is the master. Spec: `docs/PROJECT.md`. Plans: `docs/plans/`. Older detail (Done before v0.9.1, older Lessons and Decisions, full Next and Parked text): `LEARNINGS.md`.
 
