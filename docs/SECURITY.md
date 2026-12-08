@@ -47,12 +47,12 @@ CV and profile facts; job/application history; alert-email content; API keys (An
 Each item names the evidence. RUNBOOK step numbers are fixed (Part K, K14–K28). Items whose evidence is K14–K19 are ticked at K20, before the deploy. Items that need the v1.0.0 deploy (K21–K28) are marked "pending K25–K28" and are ticked by the docs-only PR after v1.0.0 (CLAUDE.md: deploys run only on tags, so that PR deploys nothing).
 - [x] Secrets in Secret Manager, accessor only `hireframe-fns`, no public member, gitleaks green on `main` (C34, K15; 24 Nov)
 - [x] No user-managed service-account keys for any account (C48, K14; 24 Nov: six accounts, none)
-- [x] Invoker audit: `allUsers` only on the 8 callables plus `ingestemailjobs` and `getdigest`, `hireframe-fns` only on the 3 scheduled, the guard only on `billingguard` (C49, K16; 24 Nov: 14 services, as listed; re-confirm at K27)
-- [ ] IAM snapshot taken before and after, diff exactly the Editor removal and the two build roles (K21, K26), pending K25–K28
-- [ ] Editor removed from the compute account and the proving deploy green: all 14 functions updated, builds SUCCESS as the compute account (C39, K23–K25, C50), pending K25–K28
-- [ ] Deployer roles equal the 9 Oct baseline (C43, K14, K21, K26), pending K25–K28
+- [x] Invoker audit: `allUsers` only on the 8 callables plus `ingestemailjobs` and `getdigest`, `hireframe-fns` only on the 3 scheduled, the guard only on `billingguard` (C49, K16; 24 Nov: 14 services, as listed; re-confirmed at K27, 4 Dec)
+- [x] IAM snapshot taken before and after, diff exactly the Editor removal and the two build roles (K21, K26; 4 Dec 2026: `-roles/editor`, `+roles/logging.logWriter` and `+roles/storage.objectViewer` (condition `gcf-sources`), all on the compute account, nothing else). The `roles/artifactregistry.writer` grant on the `gcf-artifacts` repository is repository-level, so it is not in the project diff; it was granted at K23 on 2 Dec 2026, before the v1.0.0 deploy
+- [x] Editor removed from the compute account and the proving deploy green (C39, K23–K25, C50; 2 Dec 2026: Editor removed at K24, `v1.0.0` deployed 13:30Z in 6 minutes, 3 builds SUCCESS as the compute account; the "14 updated, none Skipped" count was not seen, K27's C14 table covers all 14 functions)
+- [x] Deployer roles equal the 9 Oct baseline (C43, K14, K21, K26; 4 Dec 2026: the same 7 roles)
 - [x] Kill switch tested in a throwaway project (C30; the 17 Oct spike, `docs/plans/m8c-spike-results.md`)
-- [ ] Dry run on prod: below-threshold publish logs `below` with `dry_run`, and `BILLING_GUARD_MODE` is absent (C35, K27), pending K25–K28
+- [x] Dry run on prod: below-threshold publish logs `below` with `dry_run`, and `BILLING_GUARD_MODE` is absent (C35, K27; 4 Dec 2026, billing still enabled)
 - [x] A real budget message parsed (C47; budget messages from 11 Nov, none invalid; passed 19 Nov)
 - [x] Budgets £2, £5 and £10 (actual and forecast) plus `hireframe-kill` (owner; RUNBOOK K13; 11 Nov)
 - [x] Virtual card (monthly limit), passkey and recovery checked (owner; 26 Nov 2026). Google Cloud and Anthropic moved to a new virtual card with a monthly limit that day, replacing the £50 card
@@ -63,7 +63,7 @@ Each item names the evidence. RUNBOOK step numbers are fixed (Part K, K14–K28)
 - [x] Dependency audit allowlist with expiring entries (`npm run audit`, M8 8A, ADR-013 addendum)
 - [x] Every function states `maxInstances: 1` and its timeout, enforced by a table test and a source scan (`functions/src/index.test.ts`, M8 8C2 Session A)
 - [x] No self-triggering code: checked against the CLAUDE.md rule and stated in the 8C2 PR body (no new function, no trigger changed, the lock refactor adds no loop, external call or write)
-- [ ] `gcloud auth revoke` on the laptop after the deploy (C41, K28), pending K25–K28
+- [x] `gcloud auth revoke` on the laptop after the deploy (C41, K28; owner, 7 Dec 2026, together with `rm ~/iam-*.txt` on the laptop)
 
 ### v1.0.0 release gates
 v1.0.0 is tagged only after all five (RUNBOOK K19 records them with dates):

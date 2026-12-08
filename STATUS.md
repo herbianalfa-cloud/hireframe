@@ -1,13 +1,13 @@
 # Hireframe: status & handoff
 
-_Updated: 2026-11-25 · Playbook 3.0 · Kit 3.0.2_
+_Updated: 2026-12-08 · Playbook 3.0 · Kit 3.0.2_
 
 The repo copy is the master. Spec: `docs/PROJECT.md`. Plans: `docs/plans/`. Older detail (Done before v0.9.1, older Lessons and Decisions, full Next and Parked text): `LEARNINGS.md`.
 
 ## Decisions
 - **Security lockfile fix + tar allowlist** (7 Dec, Beeb): exception to Decision 11A; lockfile + allowlist only; tar entry reviewed by 2026-12-31 or at #44. **Audit gate: path-based root fallback** (ADR-013 addendum). `firebase-tools` is not bumped before the v1.0.1 tag. Ships in the v1.0.1 deploy.
 - **Billing guard arming (v1.0.1): option A** (17 Oct). The prod guard gets `billing.projectManager` + `roles/browser`, the tested path. Recorded in the ADR-059 addendum (PR #41).
-- **Release plan after v0.9.1** (24 Nov, Beeb): `main` is frozen from K20 to K28 (only #41 merges). Tags: v1.0.0 hardening (#41), v1.0.1 arming, v1.1.0 #42, v1.2.0 #43, v1.2.1 #45 + #44. Grouping: #43 alone; #45 + #44 together (one Hosting-only release). **#42 merges only after the v1.0.1 tag (arming).** Dependabot waits until after K28; #59 gets its own plan.
+- **Release plan after v0.9.1** (24 Nov, Beeb): `main` is frozen from K20 to K28 (only #41 merges). Tags: v1.0.0 hardening (#41), v1.0.1 arming, v1.1.0 #42, v1.2.0 #43, v1.2.1 #45 + #44. Grouping: #43 alone; #45 + #44 together (one Hosting-only release). **#42 merges only after the v1.0.1 tag (arming).** Dependabot waits until the v1.0.1 tag (confirmed 5 Dec); #59 gets its own plan.
 - **PR queue** (24 Nov): #42, #43, #45 (with the lazy-screens fix) and #44 (rebased on `main`) have CI green and are unmerged. Merge order: #41 at K20; then, only after the v1.0.1 tag, #42, #43, #45, #44 in that order (tags above).
 - **v0.9.1 closeout** (19–24 Nov, Beeb): 8b closed on the 3 Nov Ready CV (`generateCvs` unchanged since 3 Nov 13:07Z); C7 accepted with one third-party reCAPTCHA console error; K13 deviations accepted (no separate £5 budget, scope "All projects (1)", done outside the window); K9's two Google service-agent lines accepted.
 - **App Engine default account's Editor:** stays in the ROADMAP parking lot (never spiked). v1.0.1 precondition: "removed, or accepted with a reason". The deployer's `serviceAccountUser` on it is the real path to re-enabling Compute (C53 N/A, 24 Nov; GitHub OIDC plus approval needed).
@@ -21,14 +21,15 @@ The repo copy is the master. Spec: `docs/PROJECT.md`. Plans: `docs/plans/`. Olde
 ## Done
 One line per milestone (older entries in `LEARNINGS.md`).
 - **v0.9.1 released** (tag 3 Nov; `billingGuard` created by the Deploy re-run on 5 Nov, approved 12:35, done 12:42 London; evidence `docs/plans/v0-9-1-evidence.md`): K6 grants and the K6b custom role added, then removed (K9, 5 Nov; diff = only Google's `pubsub.serviceAgent` and `eventarc.serviceAgent` lines; deployer back to 7 roles; no C38b; no push grant live). K8, K10, K11 and the K12 dry run passed (`below`, `would_disable`; billing stayed on). K13 on 11 Nov. **C47 passed** 19 Nov (a budget message about every 22 min since 11 Nov, none invalid). Post-K13: 12/12 scans and 6 digests. **Scan-now proof passed** 19 Nov (scan, `digestNow`, three scheduler jobs). 8b closed. Step 8 (24 Nov): Today loads; one third-party reCAPTCHA console error accepted as C7.
-- **Phase 3 K14–K18 done** (24 Nov, per Beeb, in another session): no IAM change; K17's disables were all refused by cloudapis dependencies and carry to the v1.0.1 review; C53 N/A. Its evidence goes in the K20 commit.
+- **v1.0.0 released** (K21–K25 on 2 Dec, K26–K28 on 4 Dec; K28's 24 h window lapsed: accepted deviation; C41 pending). Compute account is build-only (Editor removed); IAM diff exactly as planned. C41 pending.
+- **Phase 3 K14–K18 done** (24 Nov, per Beeb, in another session): no IAM change; K17's disables were all refused by cloudapis dependencies and carry to the v1.0.1 review; C53 N/A.
 - **Kit and deps** (late Oct): kit 3.0.2 (#53) with `npm audit fix` (zod via clasp allowlisted to 2027-01-31); Dependabot #46 and #49 merged.
 - **PR #45 built** (20–24 Oct, draft, ADR-066): initial JS 295.6 → 164.7 kB gzip; Firestore chunk lazy at 131.0 kB. Opus Medium review fixed; L7 bug (Try again cannot recover a failed chunk) fixed with a click-only full reload.
 
 ## Lessons (20 Oct onwards; older ones in `LEARNINGS.md`)
-- [process] The restore drill is safe on a weekday, because it never touches `(default)`. RUNBOOK step 103 says "weekend": fix the wording in the K20 commit.
+- [process] The restore drill is safe on a weekday, because it never touches `(default)`. RUNBOOK step 103 now says a weekday is fine.
 - [tech] **A Part K deploy can fail midway** (3 Nov): Hosting, rules and the other functions were already released when the `billingGuard` create failed, and the tag exists. Plan for a partial release; K9 and K11 still apply.
-- [process] **macOS grep has no `\s`:** use `[[:space:]]` in the RUNBOOK K6 read (fix in the K20 commit).
+- [process] **macOS grep has no `\s`:** the RUNBOOK K6 read uses `[[:space:]]`.
 - [process] **RUNBOOK Part K runs fine in a laptop `bash` tab**: type `bash`, then paste the Part K setup block.
 - [tech] **A new service account can return NOT_FOUND on `describe` for up to a minute** after `create`. Wait 60 s; never re-run the create.
 - [process] Splitting Part K across days is safe up to K5. Never stop between K6 and K9: the K6 pre-grant stays on until K9.
@@ -39,21 +40,18 @@ One line per milestone (older entries in `LEARNINGS.md`).
 - [process] Read a log by per-day counts (`uniq -c`), not from a pasted summary, and write start and Ready times down during a live check.
 
 ## In progress
-v0.9.1 is released and verified (see Done); this closeout is PR group G2 (`docs/v0-9-1-closeout-g2`).
-**M8 8C:** K1–K18 done. **Next: Phase 4 (K19–K28) = v1.0.0.** All five gates are done (phone test, restore drill, clean weekday, Scan-now proof on v0.9.1, C47). Weekday 10:00–16:00 London; nothing Generating; never on a Sunday. K20 merges PR #41.
-- K order: K19 record gates → **K20 evidence commit, merge #41** → K21 snapshot → K22 buckets → K23 Path F grants → **K24 compute-account Editor removal (not the App Engine account), then straight to K25 tag v1.0.0** → K26 `diff -u` → K27 live checks → K28 24-hour checks, `gcloud auth revoke`, follow-up docs PR (C50, K26, K27, K28, C41).
-- **K20 checklist:** carry the v0.9.1 lessons into the RUNBOOK edits (the K6b custom role create/bind/unbind/delete, macOS `[[:space:]]`, step 103 "weekend" wording, K9 expects both Google service-agent lines); the ADR-059 line (live push grant: none, C38b not used); K14–K18 evidence; raise `timeout-minutes` in the Deploy workflow if needed.
-
-**Open PRs:** **#41** (8C2, `feat/m8c2-hardening`): ready, merge only at K20. **#42** CV quality, **#43** CV preview, **#45** Firestore out of initial JS (with the lazy-screens fix), **#44** firebase 13 + Node 24: all rebased on `main`, CI green, unmerged (merge order in Decisions).
+**v1.0.0 is tagged and deployed** (2 Dec, 13:30Z, 6 min; K21–K28 evidence in `docs/plans/m8c2-evidence.md`). This closeout is PR group `docs/v1-0-0-closeout-g1`, docs only. **Next: v1.0.1 (arming)**, from `main` after this merges: one clean weekday on v1.0.0 first (D12). The G1/G2 plan branches rebase onto `main` then.
+- **Open PRs:** #42 CV quality, #43 CV preview, #45 Firestore out of initial JS, #44 firebase 13 + Node 24: unmerged until the v1.0.1 tag. Dependabot waits too.
+- **C41 (`gcloud auth revoke`) and `rm ~/iam-*.txt` on the laptop:** Beeb, after the PR text is read; SECURITY C41 stays unticked until then.
 
 ## Next
 1. **Use it daily.** Morning: digest → Today → Pipeline → apply → 👍/👎. Daily LinkedIn sweep in Lookup. Read every CV before you send it.
-2. **M8 releases:** K19–K28 (v1.0.0) → follow-up docs PR.
+2. **M8 releases:** v1.0.0 deployed (C41 pending); this docs PR merges, then v1.0.1.
 3. **v1.0.1: arm the guard (option A).** Approved separately. Needs one clean weekday on v1.0.0; prod guard granted `roles/browser` + `billing.projectManager`; `BILLING_GUARD_MODE=armed`; topic policy shows only the budget publisher; App Engine Editor removed or accepted with a reason; a project-level publisher read; the K17 disables reviewed; the planner has looked at native spend caps vs `billingGuard`.
 4. **Queued PRs, after the v1.0.1 tag** (details in `LEARNINGS.md`, "Next §4–4d"): #42 (v1.1.0) → #43 (v1.2.0, Lighthouse a11y ≥ 95 + real-phone check) → #45 + #44 together (v1.2.1, Hosting-only; Lighthouse and cold `hf:usable` before, steps 89 and 97 after). Each rebases on the one before and gets one Opus Medium re-review.
 5. **After Wave 1:** audit token spend across the funnel (Opus plans it). Plan a video walkthrough (Opus). Then Waves 2–3 with the scope filter, in batched releases.
 6. **Housekeeping:** fill the TBDs in `docs/PROJECT.md` (kill criteria, learning goal, time-boxes, pre-mortem, C10 identity, preview deploys, Playwright live smoke test).
-7. **Trim STATUS to one page after K28** (the Release recipes move out once #41's RUNBOOK edits have landed).
+7. **Trim STATUS to one page** in a later PR, after the v1.0.1 tag (the Release recipes and old Lessons move to `LEARNINGS.md`; decided 5 Dec).
 
 ## Parked ideas
 Full list in `LEARNINGS.md` ("Parked ideas (full list)") and `docs/ROADMAP.md`.
@@ -72,7 +70,10 @@ Full list in `LEARNINGS.md` ("Parked ideas (full list)") and `docs/ROADMAP.md`.
 - **One application is blocked in Chosen since 19 Nov** (word check, twice). A Retry costs up to about 18p and may block again until #42 ships.
 - **Audit allowlist:** zod via `@google/clasp` until 2027-01-31. Review it by then.
 - **Dependabot alert #4 (moderate): leave it open.** `sprintf-js` via `mammoth`, no patch; owner-only upload.
-- **Cap:** lease 52p kept. Re-check c₃ if S3 averages above 1.0p. Retention backlog: check the `retention.done` `full` flag in early Dec.
+- **Cap:** lease 52p kept. Re-check c₃ if S3 averages above 1.0p.
+- **Retention backlog (read 5 Dec):** `retention.done` was read 0 / purged 0 / `full` false on 1–2 Dec, then read 500 / purged 500 / `skippedKept` 0 / `timedOut` false / `full` true on 3 and 4 Dec. An early-Oct cohort crossed the 60-day cutoff on 3 Dec and is draining at 500 per run; not the deploy. The `purgeOldData` throughput review stays queued after the v1.0.1 tag; trigger: `read` still 500 after a week.
+- **Lever robots fault (4 Dec 17:30, Partial):** likely a robots fetch timeout (Lever timed out at the same slot on 3 Dec); unconfirmed, because `robots_blocked` carries no status or code. A failed robots fetch is logged as a block. Fix after v1.0.1 (needs a plan): one retry with backoff, `status`/`code` on `http.robots_blocked`, `http.robots_unreachable`, an "unreachable" error text; keep disallow after the retry fails.
+- **Baseline for #45 + #44:** CLS 0.96 (5 shifts), LCP 4.99 s on 4 Dec (step 89, DevTools). Compare after the release.
 - **M7 cost risk:** the daily caps (Lookup 25p, alerts 10p, applications 60p) could together pass the 800p manual share in a worst month; the monthly cap still holds. Each Retry or Regenerate buys 2 more `cvWrite` calls (3 with a revision once PR #42 ships).
 
 ## Working rules
@@ -80,7 +81,7 @@ Full list in `LEARNINGS.md` ("Parked ideas (full list)") and `docs/ROADMAP.md`.
 - Plans are saved to `docs/plans/` before building. Claude Code updates STATUS.md in every PR. Instructions to Beeb follow Playbook Part 5 (one step at a time).
 - Show Beeb any `gh api`, force-push, tag, deploy or gcloud command, and wait for approval. Beeb runs every deploy, tag, IAM and console change.
 - Only tag after the PR is merged (`git checkout main && git pull` first).
-- **Cloud identity:** account herbianalfa@… (Owner of hireframe-f6b03), gcloud configuration `hireframe`, Firebase CLI pinned with `login:use` in this repo. Start every cloud step with `export CLOUDSDK_ACTIVE_CONFIG_NAME=hireframe` (it affects that shell only) and keep `--project=hireframe-f6b03` on every command.
+- **Cloud identity:** the owner's Google account (Owner of hireframe-f6b03), gcloud configuration `hireframe`, Firebase CLI pinned with `login:use` in this repo. Start every cloud step with `export CLOUDSDK_ACTIVE_CONFIG_NAME=hireframe` (it affects that shell only) and keep `--project=hireframe-f6b03` on every command.
 - **Release windows are in London time** (weekday 10:00–16:00 London, as in the plan), wherever Beeb is working. Beeb converts to local time; Claude states every deadline in London time and reads the app's times as London unless the screen says otherwise.
 - UI changes: check locally with `npm run dev` before merging, then on the live site after the deploy.
 - No automated browsing or scraping of LinkedIn (CLAUDE.md hard rule, ADR-004).
