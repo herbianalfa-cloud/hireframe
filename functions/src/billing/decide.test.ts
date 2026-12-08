@@ -202,9 +202,9 @@ describe('decideGuard: identity and staleness run before below/over', () => {
    * Google's documented budget-notification example (field names and shapes from the schema),
    * with a fake billingAccountId and budgetId. A documented example, not a captured message; a
    * fixture from a real captured message is added alongside it once one has been captured.
+   * The start hour is set to Pacific midnight (07:00Z in PDT), which the guard assumes; RUNBOOK
+   * A7b checks it against a captured message before the release.
    */
-  // The documented field names; the start hour is set to Pacific midnight (07:00Z in PDT), which the
-  // guard assumes. RUNBOOK A7b checks it against a captured message before the release.
   describe('Google documented example, not a captured message', () => {
     const attributes = {
       billingAccountId: '000000-000000-000000',

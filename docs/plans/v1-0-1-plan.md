@@ -166,7 +166,8 @@ Branch `feat/v1-0-1-arming-g2`, **now from `feat/v1-0-1-arming-plan-g1`** (order
 
 **Differences from plan (8 Dec, after the rebase onto `main`):**
 - The ADR-060 addendum and the K14-K18 cross-references are now written (RUNBOOK R3, R8, R16, A6).
-- One combined PR holds the plan and G2; there is no separate G1 PR (Beeb, 8 Dec). G1.3 (the evidence skeleton) is built in the combined PR, with rows for R1–R17.
+- One combined PR holds the plan and G2; there is no separate G1 PR (Beeb, 8 Dec). G1.3 (the evidence skeleton) is built in the combined PR, with rows for R1–R17; its Expected cells are copied from RUNBOOK Part L, the fuller text.
+- The guard-month question (also accept a UTC month start?) is decided after the A7b capture (Beeb, 8 Dec).
 - B1 (RUNBOOK and section 8) expects #72, #73, #75 and the combined PR, read with `--first-parent`.
 - From the deep review (Beeb, 8 Dec), in both RUNBOOK and section 8: R5 also lists `setIamPolicy` holders, and A7b saves the pulled message to a file in `~`, decodes it without printing attribute values, then deletes it.
 
@@ -258,13 +259,13 @@ Branch from `origin/main` after the v1.0.1 tag.
 Every command is shown in chat and approved before it runs. Use a `bash` tab with the RUNBOOK Part K setup block, plus `APPSPOT=$P@appspot.gserviceaccount.com`. Paste role lists and log tables only: no `user:` lines and no email addresses; `<NUM>`, `<BILLING_ID>`.
 
 **Before window A (after K28)**
-1. Answer Decisions 1–13, R1 and R2. Merge G1 when green.
+1. Answer Decisions 1–13, R1 and R2. (No separate G1 PR: the combined PR merges at B1.)
 2. **Reads (read-only, any weekday):**
    - **R1** App Engine account roles: `gcloud projects get-iam-policy $P --flatten='bindings[].members' --filter="bindings.members:serviceAccount:$APPSPOT" --format='value(bindings.role)'`. Expect `roles/editor`; record anything else.
    - **R2** who can act as it: `gcloud iam service-accounts get-iam-policy $APPSPOT --project=$P --format='value(bindings.role,bindings.members)'`. Expect only the deployer's `serviceAccountUser`.
    - **R3** nothing runs as it: C39a/C39b (RUNBOOK K10) and C3 (step 101) show no `$APPSPOT`. `gcloud app describe --project=$P --format='value(id,servingStatus,serviceAccount)'`: record the result or "no App Engine application".
    - **R4** its activity: `gcloud logging read "protoPayload.authenticationInfo.principalEmail=\"$APPSPOT\"" --project=$P --freshness=30d --limit=20 --format='table(timestamp,protoPayload.serviceName,protoPayload.methodName)'`. Expect empty (Admin Activity only).
-   - **R5** project-level publishers, and who could grant themselves publish (`pubsub.topics.setIamPolicy`):
+   - **R5** project-level holders of `pubsub.topics.publish` or `pubsub.topics.setIamPolicy`:
      ```bash
      for ROLE in $(flat | cut -f1 | sort -u | grep '^roles/'); do gcloud iam roles describe "$ROLE" --format='value(includedPermissions)' 2>/dev/null | tr ';' '\n' | grep -qxE 'pubsub\.topics\.(publish|setIamPolicy)' && flat | awk -F'\t' -v r="$ROLE" '$1==r && $2 !~ /^user:/ {print r, $2}'; done
      flat | cut -f1 | sort -u | grep '^projects/'
@@ -300,14 +301,14 @@ Every command is shown in chat and approved before it runs. Use a `bash` tab wit
 | A7b (G2.4) | In order, one command at a time, each shown and approved first: (1) `gcloud pubsub subscriptions create hireframe-capture-tmp --topic=billing-guard --expiration-period=1d --project=$P`; (2) wait up to about 30 min for a budget message, then `gcloud pubsub subscriptions pull hireframe-capture-tmp --limit=1 --auto-ack --project=$P --format=json > ~/capture-101.json` (an empty `[]` in the file: wait and pull again); (3) decode without printing the attribute values: `python3 -c 'import json,base64,os; m=json.load(open(os.path.expanduser("~/capture-101.json")))[0]["message"]; print("attribute keys:", sorted(m.get("attributes",{}))); print(json.dumps(json.loads(base64.b64decode(m["data"])), indent=2))'`, paste that output only (never the file: it holds the real account and budget IDs), then `rm ~/capture-101.json`; (4) `gcloud pubsub subscriptions delete hireframe-capture-tmp --project=$P`. The temporary subscription is pull-only and separate from the push subscription that feeds `billingGuard` | one message captured; field names match Google's schema; `costIntervalStart` is at 07:00Z (PDT) or 08:00Z (PST) on the 1st, which is consistent with a Pacific period (a winter capture, 08:00Z, can't tell DST from a fixed UTC-8 zone; Beeb accepted a gap of about 1 h, and the next message still kills); the `attributes` keys are recorded; the subscription is deleted (`gcloud pubsub subscriptions list` no longer shows it) | delete the subscription (it also expires after 1 day) |
 | A8 | C1–C3, C39a/C39b; the live site loads; the next scheduled scan and the digest | as RUNBOOK K10/K11 | per Recovery |
 
-3. **Clean weekday** (Decision 12) on the next weekday. Paste the five reads. Meanwhile Claude builds G2 (review included).
+3. **Clean weekday** (Decision 12) on the next weekday. Paste the five reads. Meanwhile Claude adds the A7b fixture and the window A evidence to the PR (re-review included).
 
 **Window B: v1.0.1 (weekday 10:00–16:00, digest arrived, nothing Generating)**
 
 | Step | What Beeb does | Expected | If it fails |
 |---|---|---|---|
 | B0 | R5, R6, R7, R9 again; `cd ~ && flat > ~/iam-before-101.txt`; C43 | as the reads; R5 = Google agents only (plus the user Owner, not pasted) | any extra publisher → stop |
-| B1 | Merge G2 (CI green). `git checkout main && git pull && git log -1` (G2 merge); `git log --oneline --first-parent v1.0.0..HEAD` | four merge commits only: #72, #73, #75 and the combined v1.0.1 PR. Before merging G2, `BILLING_GUARD.budgetId` is unset on purpose (the requirement was dropped, ADR-059 addendum) and A7b's capture was consistent with the Pacific period zone and recorded the field names. | other commits → stop (Decision 11) |
+| B1 | Merge G2 (CI green), with a merge commit, not a squash. `git checkout main && git pull && git log -1` (G2 merge); `git log --oneline --first-parent v1.0.0..HEAD` | four merge commits only: #72, #73, #75 and the combined v1.0.1 PR. Before merging G2, `BILLING_GUARD.budgetId` is unset on purpose (the requirement was dropped, ADR-059 addendum) and A7b's capture was consistent with the Pacific period zone and recorded the field names; the second G2.4 fixture, made from that capture with fake IDs and amounts, and the window A evidence are committed on the PR, with CI green and one re-review of those commits (on the clean weekday, not on window B day). If the captured start hour is not 07:00Z or 08:00Z on the 1st, **stop: do not merge**. | other commits → stop (Decision 11) |
 | B2 | `git tag v1.0.1 && git push origin v1.0.1`, approve `production`; record times | every function `Successful update operation`; no failure | partial → stop, Claude diagnoses; no grant today |
 | B3 | C14b, C46, C39a/C39b, C1–C3 (RUNBOOK K10/K11) | unchanged from v1.0.0 | Recovery entries |
 | B4 | `gcloud functions describe billingGuard --region=$R --gen2 --project=$P --format='value(serviceConfig.environmentVariables)'`; same for `scheduledScan` | `BILLING_GUARD_MODE: armed` on both (expected, harmless) | absent → stop |
