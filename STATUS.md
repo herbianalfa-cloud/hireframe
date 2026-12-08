@@ -5,6 +5,7 @@ _Updated: 2026-11-25 · Playbook 3.0 · Kit 3.0.2_
 The repo copy is the master. Spec: `docs/PROJECT.md`. Plans: `docs/plans/`. Older detail (Done before v0.9.1, older Lessons and Decisions, full Next and Parked text): `LEARNINGS.md`.
 
 ## Decisions
+- **Security lockfile fix + tar allowlist** (7 Dec, Beeb): exception to Decision 11A; lockfile + allowlist only; tar entry reviewed by 2026-12-31 or at #44. **Audit gate: path-based root fallback** (ADR-013 addendum). `firebase-tools` is not bumped before the v1.0.1 tag. Ships in the v1.0.1 deploy.
 - **Billing guard arming (v1.0.1): option A** (17 Oct). The prod guard gets `billing.projectManager` + `roles/browser`, the tested path. Recorded in the ADR-059 addendum (PR #41).
 - **Release plan after v0.9.1** (24 Nov, Beeb): `main` is frozen from K20 to K28 (only #41 merges). Tags: v1.0.0 hardening (#41), v1.0.1 arming, v1.1.0 #42, v1.2.0 #43, v1.2.1 #45 + #44. Grouping: #43 alone; #45 + #44 together (one Hosting-only release). **#42 merges only after the v1.0.1 tag (arming).** Dependabot waits until after K28; #59 gets its own plan.
 - **PR queue** (24 Nov): #42, #43, #45 (with the lazy-screens fix) and #44 (rebased on `main`) have CI green and are unmerged. Merge order: #41 at K20; then, only after the v1.0.1 tag, #42, #43, #45, #44 in that order (tags above).

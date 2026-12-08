@@ -2,6 +2,10 @@
 
 All notable changes. Format: Keep a Changelog, SemVer.
 
+## [Unreleased]
+### Security
+- **Lockfile fix** (`npm audit fix`, no `--force`): transitive bumps only, among them `websocket-driver` 0.8.3, `ws` 8.23.1, `cross-spawn` 7.1.2, `hono` 4.13.23, `tar` 7.5.24. The audit gate gets a path-based root fallback (ADR-013 addendum) and 19 per-advisory `tar` entries via `firebase-tools`, reviewed by 2026-12-31 or at #44.
+
 ## [1.0.0] - Unreleased
 ### Added
 - Tests: a table of the 14 exports (trigger, timeout, memory, account, instances), a source scan that fails on a trigger call (`on*()` or `before*()`, aliased or through a namespace import) without a literal `maxInstances` or a timeout, or with a spread after either key (with a self-check of the scanner and of the count rule), and ±1 ms tables for `lockLiveUntil` and `isLockLive` for each lock holder (`scan`, `rescore`, `email`, `lookup`, `wipe`).
