@@ -44,7 +44,7 @@ One line per milestone (older entries in `LEARNINGS.md`).
 
 ## In progress
 **v1.0.0 is tagged and deployed** (2 Dec, 13:30Z, 6 min; K21–K28 evidence in `docs/plans/m8c2-evidence.md`; closeout merged, #72). **Next: v1.0.1 (arming):** one clean weekday on v1.0.0 first (D12).
-- **v1.0.1 G2 is built** on `feat/v1-0-1-arming-g2`, rebased onto `main` on 8 Dec, not merged: the deploy env file and build copy (G2.1), the smoke check (G2.2), RUNBOOK Part L, the ADR-059 addendum and the SECURITY, ARCHITECTURE and CHANGELOG updates (G2.3), and the current-month identity checks (G2.4). `BILLING_GUARD.budgetId` stays unset (requirement dropped, Beeb 27 Nov; the month is compared in America/Los_Angeles). Still to add: the ADR-060 addendum and the K14–K18 cross-references. **Next: G1.2 items 1–2 again, `reviewer-deep` on G2, then the checkpoint.**
+- **v1.0.1 G2 is built** on `feat/v1-0-1-arming-g2`, rebased onto `main` on 8 Dec, not merged: the deploy env file and build copy (G2.1), the smoke check (G2.2), RUNBOOK Part L, the ADR-059 addendum and the SECURITY, ARCHITECTURE and CHANGELOG updates (G2.3), and the current-month identity checks (G2.4). `BILLING_GUARD.budgetId` stays unset (requirement dropped, Beeb 27 Nov; the month is compared in America/Los_Angeles). Still to add: the ADR-060 addendum and the K14–K18 cross-references. G1.2 items 1–2 re-run on 8 Dec (`docs/plans/v1-0-1-evidence.md`). **Next: `reviewer-deep` on G2, then the checkpoint.**
 - **Open PRs:** #42 CV quality, #43 CV preview, #45 Firestore out of initial JS, #44 firebase 13 + Node 24: unmerged until the v1.0.1 tag. Dependabot waits too.
 
 ## Next
