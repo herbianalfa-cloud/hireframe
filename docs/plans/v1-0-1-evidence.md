@@ -71,7 +71,7 @@ Redaction: role lists and log tables only. No `user:` lines, email addresses, pr
 | A5 | scope shows the one project; refused → record the message, Decision 6 B. |  |  |  |
 | A6 | per decision. |  |  |  |
 | A7 | listed, spend cap, not enforced. |  |  |  |
-| A7b | one message captured; field names match Google's schema; `costIntervalStart` is at 07:00Z (PDT) or 08:00Z (PST) on the 1st, which is consistent with a Pacific period (a winter capture, 08:00Z, can't tell DST from a fixed UTC-8 zone; Beeb accepted a gap of about 1 h, and the next message still kills); the `attributes` keys are recorded; the subscription is deleted (`gcloud pubsub subscriptions list` no longer shows it); the capture file is mode 600 and is deleted once the fixture is committed |  |  |  |
+| A7b | one message captured; field names match Google's schema; `costIntervalStart` is at 07:00Z (PDT) or 08:00Z (PST) on the 1st, which is consistent with a Pacific period (a winter capture, 08:00Z, can't tell DST from a fixed UTC-8 zone; Beeb accepted a gap of about 1 h, and the next message still kills); the `attributes` keys are recorded; the subscription is deleted (`gcloud pubsub subscriptions list` no longer shows it); the capture file is mode 600 and is deleted once the fixture is committed. |  |  |  |
 | A8 | as RUNBOOK K10/K11. |  |  |  |
 
 ### Clean weekday (after window A)
