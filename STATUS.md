@@ -43,11 +43,9 @@ One line per milestone (older entries in `LEARNINGS.md`).
 - [process] Read a log by per-day counts (`uniq -c`), not from a pasted summary, and write start and Ready times down during a live check.
 
 ## In progress
-**v1.0.0 is tagged and deployed** (2 Dec, 13:30Z, 6 min; K21–K28 evidence in `docs/plans/m8c2-evidence.md`). This closeout is PR group `docs/v1-0-0-closeout-g1`, docs only. **Next: v1.0.1 (arming)**, from `main` after this merges: one clean weekday on v1.0.0 first (D12). The G1/G2 plan branches rebase onto `main` then.
+**v1.0.0 is tagged and deployed** (2 Dec, 13:30Z, 6 min; K21–K28 evidence in `docs/plans/m8c2-evidence.md`; closeout merged, #72). **Next: v1.0.1 (arming):** one clean weekday on v1.0.0 first (D12).
+- **v1.0.1 G2 is built** on `feat/v1-0-1-arming-g2`, rebased onto `main` on 8 Dec, not merged: the deploy env file and build copy (G2.1), the smoke check (G2.2), RUNBOOK Part L, the ADR-059 addendum and the SECURITY, ARCHITECTURE and CHANGELOG updates (G2.3), and the current-month identity checks (G2.4). `BILLING_GUARD.budgetId` stays unset (requirement dropped, Beeb 27 Nov; the month is compared in America/Los_Angeles). Still to add: the ADR-060 addendum and the K14–K18 cross-references. **Next: G1.2 items 1–2 again, `reviewer-deep` on G2, then the checkpoint.**
 - **Open PRs:** #42 CV quality, #43 CV preview, #45 Firestore out of initial JS, #44 firebase 13 + Node 24: unmerged until the v1.0.1 tag. Dependabot waits too.
-- **C41 (`gcloud auth revoke`) and `rm ~/iam-*.txt` on the laptop:** Beeb, after the PR text is read; SECURITY C41 stays unticked until then.
-
-**v1.0.1 G2 is built locally** on `feat/v1-0-1-arming-g2` (stacked on the plan branch `feat/v1-0-1-arming-plan-g1`): the deploy env file and build copy (G2.1), the smoke check (G2.2), RUNBOOK Part L, the ADR-059 addendum and the SECURITY, ARCHITECTURE and CHANGELOG updates (G2.3), and the current-month identity checks (G2.4). **Not pushed, not merged.** `BILLING_GUARD.budgetId` stays unset (requirement dropped, Beeb 27 Nov; the month is compared in America/Los_Angeles); deep-review fixes applied. The ADR-060 addendum and K14-K18 cross-references wait for #41 (rebase after it merges). **Next: `reviewer-deep` on G2, then the checkpoint.**
 
 ## Next
 1. **Use it daily.** Morning: digest → Today → Pipeline → apply → 👍/👎. Daily LinkedIn sweep in Lookup. Read every CV before you send it.
