@@ -627,8 +627,8 @@ export const BILLING_GUARD = {
   budgetDisplayName: 'hireframe-kill',
   /**
    * The `hireframe-kill` budget's ID, read from the Pub/Sub message attributes. Unset: the check is
-   * skipped and the display name stays the identity. Set it from window A's capture, or drop the
-   * requirement (plan G2.4). Never a guess.
+   * skipped and the display name stays the identity. Dormant: the requirement was dropped, so no
+   * real ID is committed (ADR-059 addendum).
    */
   budgetId: undefined as string | undefined,
   currency: 'GBP',
