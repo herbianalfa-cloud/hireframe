@@ -76,7 +76,7 @@ Branch `feat/v1-0-1-arming-plan-g1` (from `origin/main` 041788f). **Not merged u
     4. `git diff 017d60c origin/main -- functions/src/billing functions/src/http/client.ts` (017d60c is #39's merge, nearest to the 17 Oct spike code). Empty → Decision 10 needs no re-test. Otherwise list the changes.
     5. `node .claude/kit/gate.mjs`, `npm run build`, `node scripts/smoke-functions-bundle.ts`, `npm run check:bundle`, `npm run test:rules`, `npm run audit`, all 0. `functions/deploy/` has no `.env*` file besides the gitignored `.secret.local`.
   - Tests: none. Acceptance: every item matches or is reported. A miss stops G1. Hard area: no.
-- [ ] **G1.3 Evidence skeleton and STATUS.**
+- [x] **G1.3 Evidence skeleton and STATUS.**
   - Allowed files: `docs/plans/v1-0-1-evidence.md`, `STATUS.md`, `docs/plans/v1-0-1-plan.md`.
   - Content: the redaction note (as in v0.9.1). One row per read R1–R13, A1–A8, the clean weekday(s), B0–B12 and C47-armed, each with the expected output copied from section 8, a blank "Result (pasted by Beeb)" cell, start and end times, and a "Deviation" cell. STATUS: In progress → v1.0.1 plan link, "window A next".
   - Acceptance: `scan:pii` clean. The evidence doc is ≤ ~300 lines. STATUS is ≤ 1 page. Gate 0. Hard area: no.
@@ -166,8 +166,9 @@ Branch `feat/v1-0-1-arming-g2`, **now from `feat/v1-0-1-arming-plan-g1`** (order
 
 **Differences from plan (8 Dec, after the rebase onto `main`):**
 - The ADR-060 addendum and the K14-K18 cross-references are now written (RUNBOOK R3, R8, R16, A6).
-- One combined PR holds the plan and G2; there is no separate G1 PR (Beeb, 8 Dec). G1.3 (the evidence skeleton) is not built.
-- RUNBOOK B1's expected commit list now names #72, #73, #75 and the combined PR. Section 8's B1 wording is superseded by it.
+- One combined PR holds the plan and G2; there is no separate G1 PR (Beeb, 8 Dec). G1.3 (the evidence skeleton) is built in the combined PR, with rows for R1–R17.
+- B1 (RUNBOOK and section 8) expects #72, #73, #75 and the combined PR, read with `--first-parent`.
+- From the deep review (Beeb, 8 Dec), in both RUNBOOK and section 8: R5 also lists `setIamPolicy` holders, and A7b saves the pulled message to a file in `~`, decodes it without printing attribute values, then deletes it.
 
 G2 review: `reviewer-deep`, and G2.4 is reviewed specifically (decision logic, the real-message test, the Decision 10 scope). Gate set: the gate, `npm run build`, `smoke-functions-bundle`, `check:bundle`, `test:rules`, `audit`. The PR body states the no-self-triggering check.
 
@@ -263,12 +264,12 @@ Every command is shown in chat and approved before it runs. Use a `bash` tab wit
    - **R2** who can act as it: `gcloud iam service-accounts get-iam-policy $APPSPOT --project=$P --format='value(bindings.role,bindings.members)'`. Expect only the deployer's `serviceAccountUser`.
    - **R3** nothing runs as it: C39a/C39b (RUNBOOK K10) and C3 (step 101) show no `$APPSPOT`. `gcloud app describe --project=$P --format='value(id,servingStatus,serviceAccount)'`: record the result or "no App Engine application".
    - **R4** its activity: `gcloud logging read "protoPayload.authenticationInfo.principalEmail=\"$APPSPOT\"" --project=$P --freshness=30d --limit=20 --format='table(timestamp,protoPayload.serviceName,protoPayload.methodName)'`. Expect empty (Admin Activity only).
-   - **R5** project-level publishers:
+   - **R5** project-level publishers, and who could grant themselves publish (`pubsub.topics.setIamPolicy`):
      ```bash
-     for ROLE in $(flat | cut -f1 | sort -u | grep '^roles/'); do gcloud iam roles describe "$ROLE" --format='value(includedPermissions)' 2>/dev/null | tr ';' '\n' | grep -qx 'pubsub.topics.publish' && flat | awk -F'\t' -v r="$ROLE" '$1==r && $2 !~ /^user:/ {print r, $2}'; done
+     for ROLE in $(flat | cut -f1 | sort -u | grep '^roles/'); do gcloud iam roles describe "$ROLE" --format='value(includedPermissions)' 2>/dev/null | tr ';' '\n' | grep -qxE 'pubsub\.topics\.(publish|setIamPolicy)' && flat | awk -F'\t' -v r="$ROLE" '$1==r && $2 !~ /^user:/ {print r, $2}'; done
      flat | cut -f1 | sort -u | grep '^projects/'
      ```
-     The second line lists custom roles (expect none). Expect only Google service agents plus `$APPSPOT` (Editor) before A2.
+     The second line lists custom roles (expect none). Expect only Google service agents plus `$APPSPOT` (Editor) before A2. Any other holder → record it and stop before A2.
    - **R6** topic: `gcloud pubsub topics get-iam-policy billing-guard --project=$P --flatten='bindings[].members' --format='value(bindings.role,bindings.members)'`. Expect only `roles/pubsub.publisher` for `billing-budget-alert@system…`.
    - **R7** billing account: `gcloud billing projects describe $P --format='value(billingAccountName,billingEnabled)'` (don't paste the ID), then `gcloud billing projects list --billing-account=<BILLING_ID> --format='value(projectId)'`. Expect exactly `hireframe-f6b03`.
    - **R8** APIs: `gcloud services list --enabled --project=$P --format='value(config.name)' | sort`. Note `compute`, `monitoring` and the K17 list.
@@ -296,7 +297,7 @@ Every command is shown in chat and approved before it runs. Use a `bash` tab wit
 | A5 (D6) | Budgets & alerts → `hireframe-kill` → Scope → Projects: only `hireframe-f6b03` → Save. Re-open: amount £25, actual, topic still `billing-guard` | scope shows the one project; refused → record the message, Decision 6 B | edit back |
 | A6 (D7) | Per Decision 7 (A: record each API and its reason; B: each disable shown alone) | per decision | `gcloud services enable <api> --project=$P` |
 | A7 (D5) | If A/B: Create budget `hireframe-cap-functions`, this project, the R10 service, about £40 (above the £25 kill budget), or with `billingGuard` excluded if R11 allowed it, spend cap on, **no** topic link | listed, spend cap, not enforced | lift, then delete |
-| A7b (G2.4) | In order, one command at a time, each shown and approved first: (1) `gcloud pubsub subscriptions create hireframe-capture-tmp --topic=billing-guard --expiration-period=1d --project=$P`; (2) wait up to about 30 min for a budget message, then `gcloud pubsub subscriptions pull hireframe-capture-tmp --limit=1 --auto-ack --project=$P --format=json`; (3) paste only the field names, `attributes` keys and the non-identifying values (never the real account or budget ID); (4) `gcloud pubsub subscriptions delete hireframe-capture-tmp --project=$P`. The temporary subscription is pull-only and separate from the push subscription that feeds `billingGuard` | one message captured; field names match Google's schema; `costIntervalStart` is at 07:00Z (PDT) or 08:00Z (PST) on the 1st, which is consistent with a Pacific period (a winter capture, 08:00Z, can't tell DST from a fixed UTC-8 zone; Beeb accepted a gap of about 1 h, and the next message still kills); the `attributes` keys are recorded; the subscription is deleted (`gcloud pubsub subscriptions list` no longer shows it) | delete the subscription (it also expires after 1 day) |
+| A7b (G2.4) | In order, one command at a time, each shown and approved first: (1) `gcloud pubsub subscriptions create hireframe-capture-tmp --topic=billing-guard --expiration-period=1d --project=$P`; (2) wait up to about 30 min for a budget message, then `gcloud pubsub subscriptions pull hireframe-capture-tmp --limit=1 --auto-ack --project=$P --format=json > ~/capture-101.json` (an empty `[]` in the file: wait and pull again); (3) decode without printing the attribute values: `python3 -c 'import json,base64,os; m=json.load(open(os.path.expanduser("~/capture-101.json")))[0]["message"]; print("attribute keys:", sorted(m.get("attributes",{}))); print(json.dumps(json.loads(base64.b64decode(m["data"])), indent=2))'`, paste that output only (never the file: it holds the real account and budget IDs), then `rm ~/capture-101.json`; (4) `gcloud pubsub subscriptions delete hireframe-capture-tmp --project=$P`. The temporary subscription is pull-only and separate from the push subscription that feeds `billingGuard` | one message captured; field names match Google's schema; `costIntervalStart` is at 07:00Z (PDT) or 08:00Z (PST) on the 1st, which is consistent with a Pacific period (a winter capture, 08:00Z, can't tell DST from a fixed UTC-8 zone; Beeb accepted a gap of about 1 h, and the next message still kills); the `attributes` keys are recorded; the subscription is deleted (`gcloud pubsub subscriptions list` no longer shows it) | delete the subscription (it also expires after 1 day) |
 | A8 | C1–C3, C39a/C39b; the live site loads; the next scheduled scan and the digest | as RUNBOOK K10/K11 | per Recovery |
 
 3. **Clean weekday** (Decision 12) on the next weekday. Paste the five reads. Meanwhile Claude builds G2 (review included).
@@ -306,7 +307,7 @@ Every command is shown in chat and approved before it runs. Use a `bash` tab wit
 | Step | What Beeb does | Expected | If it fails |
 |---|---|---|---|
 | B0 | R5, R6, R7, R9 again; `cd ~ && flat > ~/iam-before-101.txt`; C43 | as the reads; R5 = Google agents only (plus the user Owner, not pasted) | any extra publisher → stop |
-| B1 | Merge G2 (CI green). `git checkout main && git pull && git log -1` (G2 merge); `git log --oneline v1.0.0..HEAD` | only the K28 docs PR, G1 and G2. Before merging G2, `BILLING_GUARD.budgetId` is unset on purpose (the requirement was dropped, ADR-059 addendum) and A7b's capture was consistent with the Pacific period zone and recorded the field names. | other commits → stop (Decision 11) |
+| B1 | Merge G2 (CI green). `git checkout main && git pull && git log -1` (G2 merge); `git log --oneline --first-parent v1.0.0..HEAD` | four merge commits only: #72, #73, #75 and the combined v1.0.1 PR. Before merging G2, `BILLING_GUARD.budgetId` is unset on purpose (the requirement was dropped, ADR-059 addendum) and A7b's capture was consistent with the Pacific period zone and recorded the field names. | other commits → stop (Decision 11) |
 | B2 | `git tag v1.0.1 && git push origin v1.0.1`, approve `production`; record times | every function `Successful update operation`; no failure | partial → stop, Claude diagnoses; no grant today |
 | B3 | C14b, C46, C39a/C39b, C1–C3 (RUNBOOK K10/K11) | unchanged from v1.0.0 | Recovery entries |
 | B4 | `gcloud functions describe billingGuard --region=$R --gen2 --project=$P --format='value(serviceConfig.environmentVariables)'`; same for `scheduledScan` | `BILLING_GUARD_MODE: armed` on both (expected, harmless) | absent → stop |
