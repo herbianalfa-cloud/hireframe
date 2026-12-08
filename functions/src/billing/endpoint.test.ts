@@ -12,7 +12,8 @@ function cloudEvent(costAmount: number) {
     costAmount,
     budgetAmount: 25,
     currencyCode: 'GBP',
-    costIntervalStart: '2026-10-01T00:00:00Z',
+    // Now: always in the current Pacific month (the guard ignores any other month), never in the future.
+    costIntervalStart: new Date().toISOString(),
   };
   return {
     specversion: '1.0',
