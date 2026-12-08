@@ -118,5 +118,17 @@
     "roots": ["firebase-tools"],
     "reason": "tar (high) reaches the tree only through firebase-tools (directly, and via superstatic, re2 and node-gyp). Dev tooling: firebase-tools uses it to create archives; extraction happens only in node-gyp unpacking Node.js headers when re2's prebuilt download is unavailable, no untrusted archives; runs in CI (ci and deploy) and local dev; not in the web or functions bundles. The fix needs tar 8.0.2 or later, and firebase-tools pins ^7.5.21; review at the #44 rebase (firebase 13) or by the date.",
     "reviewBy": "2026-12-31"
+  },
+  {
+    "id": "GHSA-343g-5v7x-x325",
+    "roots": ["firebase-tools"],
+    "reason": "tar (high) reaches the tree only through firebase-tools (directly, and via superstatic, re2 and node-gyp). Dev tooling: firebase-tools uses it to create archives; extraction happens only in node-gyp unpacking Node.js headers when re2's prebuilt download is unavailable, no untrusted archives; runs in CI (ci and deploy) and local dev; not in the web or functions bundles. The fix needs tar 8.0.2 or later, and firebase-tools pins ^7.5.21; review at the #44 rebase (firebase 13) or by the date.",
+    "reviewBy": "2026-12-31"
+  },
+  {
+    "id": "GHSA-5qxq-cgm8-6j7r",
+    "roots": ["firebase-tools"],
+    "reason": "tar (high) reaches the tree only through firebase-tools (directly, and via superstatic, re2 and node-gyp). Dev tooling: firebase-tools uses it to create archives; extraction happens only in node-gyp unpacking Node.js headers when re2's prebuilt download is unavailable, no untrusted archives; runs in CI (ci and deploy) and local dev; not in the web or functions bundles. The fix needs tar 8.0.2 or later, and firebase-tools pins ^7.5.21; review at the #44 rebase (firebase 13) or by the date.",
+    "reviewBy": "2026-12-31"
   }
 ]
